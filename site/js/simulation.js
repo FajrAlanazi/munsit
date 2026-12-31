@@ -90,7 +90,7 @@ async function boot() {
   W = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); W.onmessage = ({ data: d }) => { if (!mine) return; if (d.type === 'state') onState(d.state); else if (d.type === 'badrow') send('badrow'); }; W.postMessage({ type: 'init', data: D }); send('claim'); labels(); pz();
   try { const [{ createScene }, { createSensorScene }] = await Promise.all([import('./scene.js'), import('./sensorScene.js')]); const c = $('#c'); S3 = createScene(c, { low: small }); SB = createSensorScene(S3.renderer, c); if (hq) { S3.setQuality(true); SB.setQuality(true); }
     const size = () => { room(); S3.resize(); const w = c.clientWidth, h = c.clientHeight; if (w && h) SB.resize(w, h, S3.renderer.getPixelRatio()); wave(1); spec(1); pz(); }; new ResizeObserver(size).observe($('#stage')); size(); setView('outside', true); key = ''; veil(null);
-  } catch (e) { console.error(e); S3 = SB = null; veil(null); $('#stage').append(el('div', { class: 'veil soft' }, el('p', { text: t('noGl') }))); }
+  } catch (e) { console.error(e); S3 = SB = null; veil(null); $('#stage').append(el('p', { class: 'nogl', text: t('noGl') })); }
   requestAnimationFrame(loop);
 }
 onChange(() => { labels(); wave(1); spec(1); pz(); if (st) { reads(); } }); labels(); boot();

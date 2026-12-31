@@ -134,3 +134,4 @@ body{background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--panel2
 .alarmbar.p1{background:color-mix(in srgb,var(--p1) 17%,var(--panel))}.alarmbar.p2{background:color-mix(in srgb,var(--p2) 12%,var(--panel))}.alarmbar.p3{background:color-mix(in srgb,var(--p3) 9%,var(--panel))}
 html{overflow-x:clip}
 @media(max-width:1430px){.tabs button .ic{display:none}.top{flex-wrap:nowrap}}@media(max-width:1180px){.top{flex-wrap:wrap}}
+.nogl{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);max-width:420px;text-align:center;color:#c5d8f7;font-size:18px}
