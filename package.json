@@ -1,0 +1,1 @@
+{ "name": "munsit", "private": true, "type": "module", "scripts": { "start": "python3 -m http.server 8000 --directory site", "test": "node tests/engine.test.mjs" } }

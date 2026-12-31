@@ -1,0 +1,18 @@
+مُنصت | Munsit
+© 2026 فجر عاطف العنزي. جميع الحقوق محفوظة.
+
+فكرة مُنصت، والكود المكتوب لهذا المشروع، وتصميم الحساس، والواجهات، والنصوص ملكية فكرية لصاحبتها.
+لا يجوز نسخها أو تعديلها أو نشرها أو استخدامها تجارياً أو أكاديمياً، كلياً أو جزئياً، إلا بإذن خطي منها.
+عرض المستودع للاطلاع لا يعني منح أي ترخيص بالاستخدام.
+
+Copyright (c) 2026 Fajr Atif Alanazi. All rights reserved.
+
+The Munsit concept, the code written for this project, the sensor design, the interfaces and the texts are
+the intellectual property of the owner. No part may be copied, modified, published or used, commercially or
+academically, without the owner's written permission. Making this repository viewable grants no licence.
+
+Third-party material is not covered by this notice and stays under its owners' terms:
+- three.js, MIT (site/vendor/three.LICENSE.txt)
+- IBM Plex Sans Arabic, SIL Open Font License (site/fonts/LICENSE.txt)
+- Kenney Impact Sounds, CC0 (site/sfx); warehouse lighting from pmndrs/assets, CC0 (site/tex/warehouse.exr)
+- Dataset excerpts in site/data, and results derived from them, belong to the sources listed in README.md

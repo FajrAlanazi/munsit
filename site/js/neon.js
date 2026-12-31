@@ -1,0 +1,34 @@
+/*! © 2026 Fajr Atif Alanazi (فجر عاطف العنزي). All rights reserved. جميع الحقوق محفوظة.
+ * Munsit (مُنصت). Copying, reuse or redistribution needs written permission. See LICENSE. */
+// The look of the plant: dark ground, blue machines with lit edges, gold for rock and guards. Also builds the rest of the site around the mill.
+import * as THREE from '../vendor/three.bundle.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export function skin(color, { rim = '#3f8dff', k = .9, emissive = '#0a2c6e', ei = .5, ...o } = {}) { // painted metal that lights up towards its outline
+  const m = new THREE.MeshStandardMaterial({ color, metalness: .55, roughness: .42, emissive, emissiveIntensity: ei * .38, ...o }), u = { value: new THREE.Color(rim).multiplyScalar(k) };
+  m.onBeforeCompile = s => { s.uniforms.uRim = u; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uRim * pow(1.0 - saturate(abs(dot(normalize(vViewPosition), normal))), 2.6);'); }; m.customProgramCacheKey = () => 'rim'; return m;
+}
+const lineMat = {}; const LM = (c, o) => lineMat[c + o] ||= new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false });
+export function outline(mesh, c = '#57a8ff', o = .55, angle = 32) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, angle), LM(c, o)); l.raycast = () => {}; mesh.add(l); return l; }
+export function outlineAll(root, skip) { const L = []; root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && /Box|Cylinder|Extrude/.test(o.geometry.type) && !skip.has(o.material)) L.push(o); }); L.forEach(o => outline(o, '#6db5ff', .42)); }
+export function site(scene, start) {
+  const g = new THREE.Group(); scene.add(g); const body = skin('#0a1f4a', { ei: .4 }), roof = skin('#12387c', { ei: .45 }), dark = skin('#071736', { ei: .35 }), glow = new THREE.MeshBasicMaterial({ color: '#4fc3ff', toneMapped: false }), win = new THREE.MeshBasicMaterial({ color: '#9fd4ff', transparent: true, opacity: .75 }), gold = new THREE.MeshBasicMaterial({ color: '#cfae66' });
+  const add = (geo, m, x, y, z, e = 1, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; o.receiveShadow = true; g.add(o); if (e) outline(o, '#62b0ff', .6); return o; }, box = (x, z, w, d, h, m = body, y = 0) => add(new THREE.BoxGeometry(w, h, d), m, x, y + h / 2, z), cyl = (x, z, r, h, m = body, y = 0, r2 = r, n = 40) => add(new THREE.CylinderGeometry(r2, r, h, n), m, x, y + h / 2, z);
+  // ground plate with a lit rim, grid and roads
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(54, 55, 1.2, 128), new THREE.MeshStandardMaterial({ color: '#040d22', metalness: .2, roughness: .85, envMapIntensity: .15, emissive: '#030a1c', emissiveIntensity: .8 })); plate.position.y = -.62; plate.receiveShadow = true; g.add(plate);
+  const grid = new THREE.GridHelper(104, 52, '#1d4f9e', '#143a78'); grid.material.transparent = true; grid.material.opacity = .38; grid.position.y = .012; g.add(grid);
+  for (const [r, c, y] of [[54.1, '#38b6ff', .02], [55.4, '#7a5cff', -.9]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .09, 8, 200), new THREE.MeshBasicMaterial({ color: c, toneMapped: false })); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); }
+  const road = (x, z, w, d) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: '#050f26' })); o.rotation.x = -Math.PI / 2; o.position.set(x, .02, z); g.add(o); const n = Math.floor(Math.max(w, d) / 3); for (let i = 0; i < n; i++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w > d ? 1.2 : .1, w > d ? .1 : 1.2), glow); q.rotation.x = -Math.PI / 2; q.position.set(w > d ? x - w / 2 + (i + .5) * 3 : x, .03, w > d ? z : z - d / 2 + (i + .5) * 3); g.add(q); } }; road(0, -20, 78, 3); road(20, 6, 3, 62); road(-6, 22, 60, 3);
+  const hall = (x, z, w, d, h) => { box(x, z, w, d, h); const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(0, h * .28); s.lineTo(w / 2, 0); s.closePath(); add(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), roof, x, h, z - d / 2); for (let i = 0; i < Math.floor(w / 2.4); i++) for (const y of [h * .4, h * .7]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .5), win); q.position.set(x - w / 2 + 1.4 + i * 2.4, y, z + d / 2 + .02); g.add(q); } };
+  hall(-24, -32, 20, 10, 6); hall(2, -33, 18, 9, 7.5); hall(32, -6, 12, 18, 5); hall(33, 20, 12, 10, 4.5);
+  // crusher tower and stack
+  box(-34, -12, 8, 8, 11); box(-34, -12, 5, 5, 4, roof, 11); cyl(-26, -21, 1.7, 21, body, 0, 1.05); for (const y of [15, 18]) { const t = new THREE.Mesh(new THREE.TorusGeometry(1.35, .12, 8, 40), gold); t.rotation.x = Math.PI / 2; t.position.set(-26, y, -21); g.add(t); }
+  // flotation cells, silos, thickeners
+  for (let i = 0; i < 6; i++) for (const z of [-27, -23.6]) { cyl(17 + i * 3.4, z, 1.45, 3.2); cyl(17 + i * 3.4, z, .3, 1.4, roof, 3.2); } for (let i = 0; i < 4; i++) { cyl(-40 + i * 4.2, 6, 1.9, 7.5); cyl(-40 + i * 4.2, 6, 1.9, 1.3, roof, 7.5, .3); }
+  for (const [x, z, r] of [[-26, 34, 7], [-8, 38, 7]]) { cyl(x, z, r, 1.8, body, 0, r, 72); const w = new THREE.Mesh(new THREE.CircleGeometry(r - .4, 64), new THREE.MeshStandardMaterial({ color: '#1c9be0', emissive: '#0a5fa6', emissiveIntensity: .8, roughness: .15, metalness: .3 })); w.rotation.x = -Math.PI / 2; w.position.set(x, 1.83, z); g.add(w); box(x, z, r * 2, .5, .4, roof, 2.1); cyl(x, z, .5, 2.6, roof); }
+  // power yard
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { box(12 + i * 5, 33 + j * 5, 2.6, 2, 2.4); for (const q of [-.7, 0, .7]) cyl(12 + i * 5 + q, 33 + j * 5, .13, 1, glow, 2.4, .13, 8); } for (const x of [9, 25]) { cyl(x, 41.5, .6, 11, dark, 0, .15, 4); box(x, 41.5, 4, .2, .2, roof, 8.5); box(x, 41.5, 3, .2, .2, roof, 10); }
+  // coarse ore pile feeding the conveyor
+  const cone = new THREE.ConeGeometry(6.4, 5.2, 48, 6), p = cone.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (Math.sin(i * 12.9) * .5) * .07; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } cone.computeVertexNormals(); const pile = new THREE.Mesh(cone, new THREE.MeshStandardMaterial({ color: '#6f5630', roughness: .95, emissive: '#33240c', emissiveIntensity: .2, flatShading: true })); pile.position.set(start.x - 5.5, 2.6, start.z); pile.castShadow = true; g.add(pile);
+  // stars of dust far above the plate give depth
+  const n = 260, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[3 * i] = (Math.random() - .5) * 150; a[3 * i + 1] = Math.random() * 55; a[3 * i + 2] = (Math.random() - .5) * 150; } const d = new THREE.BufferGeometry(); d.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.add(new THREE.Points(d, new THREE.PointsMaterial({ color: '#3f7fd6', size: .12, transparent: true, opacity: .55 }))); return g;
+}

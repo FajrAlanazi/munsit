@@ -1,0 +1,20 @@
+/*! © 2026 Fajr Atif Alanazi (فجر عاطف العنزي). All rights reserved. جميع الحقوق محفوظة.
+ * Munsit (مُنصت). Copying, reuse or redistribution needs written permission. See LICENSE. */
+import fs from 'fs'; import assert from 'assert/strict';
+import { Engine, validRow, SCENARIOS } from '../site/js/engine.js'; import { LIMITS, dpAfter } from '../site/js/agent.js';
+import * as M from '../site/js/model.js';
+const j = f => JSON.parse(fs.readFileSync(new URL('../site/data/' + f, import.meta.url)));
+const D = { segments: j('segments.json'), warning: j('warning.json'), metrics: j('metrics.json') };
+const run = (name, { auto = true, on } = {}) => { const e = new Engine(D); e.command({ do: 'load', name, play: true }); if (!auto) e.command({ do: 'auto', v: false }); let k = 0; while (!e.done && k++ < 40000) { e.tick(.25); on?.(e); assert(-e.eff.feed <= LIMITS.maxFeedCut && e.eff.water <= LIMITS.maxWaterAdd && -e.eff.rpm <= LIMITS.maxSlow); assert(Number.isFinite(e.s.p) && Number.isFinite(e.s.gei)); } assert(e.done, name + ' did not finish'); return e; };
+let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok', name); };
+t('browser models equal scikit-learn', () => { D.warning.parity.x.forEach((x, i) => assert(Math.abs(M.sigmoid(M.raw(D.warning.warn, x)) - D.warning.parity.warn[i]) < 1e-5)); const O = j('overload.json'); O.windows.forEach(w => assert(Math.abs(M.sigmoid(M.raw(O.model, M.overloadFeatures(w.x))) - w.py) < 1e-4)); });
+for (const s of SCENARIOS) t('scenario ' + s, () => { const e = run(s); console.log('   ', s, 'alarms', e.alarms.map(a => `${a.m}:${a.key}/${a.pr}`).reverse().join(' '), '| acts', e.log.filter(l => /done|cancel/.test(l.key)).map(l => `${l.m}:${l.args.kind}${+l.args.delta.toFixed(2)}`).reverse().join(' '), '| peak', e.recPeak | 0, e.estPeak | 0, '| gei', e.trend.reduce((a, r) => a + r[8], 0) / e.trend.length | 0); });
+t('normal running is quiet', () => { const e = run('normal'); assert.equal(e.alarms.filter(a => a.pr < 3).length, 0); });
+t('incident: warned before the stop', () => { const e = run('incident'); assert(e.first !== null && e.first < 80 - 10, 'first ' + e.first); });
+t('advisory mode never acts by itself', () => { const e = run('incident', { auto: false }); assert.deepEqual(e.eff, { feed: 0, water: 0, rpm: 0 }); assert(!e.log.some(l => l.key === 'log.done.auto')); });
+t('cancel, hold and wrong id', () => { const e = new Engine(D); e.command({ do: 'load', name: 'incident', play: true }); while (!e.agent.pending) e.tick(.25); const id = e.agent.pending.id; e.command({ do: 'approve', id: 'x' }); assert(e.agent.pending); e.command({ do: 'hold', id }); const l = e.agent.pending.left; e.tick(5); assert.equal(e.agent.pending.left, l); e.command({ do: 'cancel', id }); assert(!e.agent.pending); assert.equal(e.eff.feed, 0); });
+t('no command can stop the mill or run unknown input', () => { const e = new Engine(D); for (const c of [null, {}, { do: 'stop' }, { do: 'load', name: '__proto__' }, { do: 'speed', v: 1e9 }]) e.command(c); assert.equal(e.name, 'normal'); assert.equal(e.speed, 1); });
+t('live rows are checked', () => { assert.equal(validRow({ p: 1 }), null); assert.equal(validRow({ p: 'x', kw: 1, rpm: 1, w: 1, f: 1, fines: 1 }), null); assert.equal(validRow({ p: 5300, kw: 13, rpm: 99, w: 1, f: 1, fines: 1 }), null); const r = validRow({ p: 5300, kw: 13, rpm: 8.2, w: 950, f: 2500, fines: 40 }); assert.equal(r.length, 6); const e = new Engine(D); e.command({ do: 'live' }); for (let i = 0; i < 2500; i++) e.push(r.map((v, k) => v * (1 + .001 * Math.sin(i + k)))); assert(e.s.modelReady); assert(e.act.length < 2100); });
+t('feed response has the right direction', () => assert(dpAfter(300, 15) < -20 && dpAfter(300, 15) > -60));
+console.log(n, 'tests passed');
+{ const A = await import('../site/js/audio.js'), S = j('sound.json'); let e = 0, ok = 0; for (const c of S.clips) { const p = A.classify(S.model, A.analyse(A.decode(c.pcm), S.bands).x); e = Math.max(e, Math.abs(p - c.py)); ok += (p >= .5) === !!c.y; } console.log('sound model: largest difference from Python', e.toFixed(4), '| shown clips right', ok, 'of', S.clips.length); assert(e < .03); }

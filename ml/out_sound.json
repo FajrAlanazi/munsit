@@ -1,0 +1,80 @@
+{
+ "dataset": "SoundImpact + Tilestone",
+ "limestone": 159,
+ "steel": 80,
+ "n": 399,
+ "objects": 55,
+ "clip_ms": 400,
+ "models": {
+  "Logistic Regression": {
+   "accuracy": 0.8142230576441104,
+   "balanced": 0.7954325039184953,
+   "precision": 0.5263018214050929,
+   "recall": 0.7640625000000001,
+   "f1": 0.6226240587102104,
+   "accuracy_min": 0.7744360902255639,
+   "accuracy_max": 0.8270676691729323,
+   "same_objects_accuracy": 0.860484544695071,
+   "steel_right": 0.7640625000000001,
+   "rock_right": 0.9992138364779874
+  },
+  "SVM (RBF)": {
+   "accuracy": 0.8464912280701754,
+   "balanced": 0.7676160854231975,
+   "precision": 0.612270976654624,
+   "recall": 0.6359375,
+   "f1": 0.6225980919548619,
+   "accuracy_min": 0.8270676691729323,
+   "accuracy_max": 0.87468671679198,
+   "same_objects_accuracy": 0.9256474519632413,
+   "steel_right": 0.6359375,
+   "rock_right": 0.9944968553459119
+  },
+  "Extra Trees": {
+   "accuracy": 0.8640350877192982,
+   "balanced": 0.7463949843260188,
+   "precision": 0.7062186322758778,
+   "recall": 0.5499999999999999,
+   "f1": 0.6168715610899932,
+   "accuracy_min": 0.8370927318295739,
+   "accuracy_max": 0.8922305764411027,
+   "same_objects_accuracy": 0.9164578111946532,
+   "steel_right": 0.5499999999999999,
+   "rock_right": 1.0
+  },
+  "Random Forest": {
+   "accuracy": 0.8662280701754386,
+   "balanced": 0.7834712970219436,
+   "precision": 0.6735491737343099,
+   "recall": 0.6453125,
+   "f1": 0.6578800740697424,
+   "accuracy_min": 0.8446115288220551,
+   "accuracy_max": 0.8897243107769424,
+   "same_objects_accuracy": 0.9147869674185465,
+   "steel_right": 0.6453125,
+   "rock_right": 1.0
+  }
+ },
+ "chosen": "Logistic Regression",
+ "other_recordings": 1.0,
+ "ringing_slab": {
+  "n": 613,
+  "right": 0.32300163132137033
+ },
+ "shown": {
+  "train": 319,
+  "test": 80,
+  "objects": 46,
+  "accuracy": 0.875,
+  "cm": [
+   [
+    55,
+    9
+   ],
+   [
+    1,
+    15
+   ]
+  ]
+ }
+}
