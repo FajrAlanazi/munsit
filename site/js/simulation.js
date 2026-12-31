@@ -21,7 +21,7 @@ let muted = false; async function sound(v) { muted = !v; try { v ? await player.
 const snd = () => { $('#snd').replaceChildren(icon(player.on ? 'sound' : 'mute'), el('span', { class: 't', text: t(player.on ? 'soundOn' : 'soundOff') })); $('#toScada').replaceChildren(icon('screen'), el('span', { class: 't', text: t('openScada') })); $('#snd').setAttribute('aria-pressed', String(player.on)); }; $('#snd').onclick = () => sound(!player.on);
 const VIEWS = ['outside', 'inside', 'sensor', 'drive', 'bench'];
 let tour = true, tourT = 0; const TOUR = [['outside', 9], ['inside', 12], ['sensor', 7], ['bench', 30]];
-function room() { const wide = innerWidth > 900, rtl = document.documentElement.dir === 'rtl', x = wide ? (rtl ? -90 : 90) : 0, y = wide && view === 'bench' ? 105 : wide ? 26 : 0; S3?.setOffset(x, y); SB?.setOffset(x, y); }
+function room() { const wide = innerWidth > 900, rtl = document.documentElement.dir === 'rtl', x = wide ? (rtl ? -90 : 90) : 0, y = wide && view === 'bench' ? (innerHeight < 800 ? 150 : 115) : wide ? 26 : 0; S3?.setOffset(x, y); SB?.setOffset(x, y); }
 function caption() { const c = $('#cap'), bad = st?.s && view === 'outside' && st.name !== 'normal', k = view === 'bench' ? '' : bad ? 'st.' + st.name : 'cap.' + view; c.hidden = !k; if (k) c.textContent = t(k); }
 function setView(v, auto = false) { if (!auto) tour = false; tourT = 0; document.querySelector('.sim').dataset.view = v; view = v; if (v === 'bench') SB?.enter(); else { SB?.leave(); S3?.setView(v); } room(); labels(); if (v === 'bench') requestAnimationFrame(() => { pz(); wave(1); spec(1); }); }
 function labels() {

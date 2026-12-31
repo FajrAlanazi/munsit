@@ -7,8 +7,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export function createSensorScene(renderer, canvas) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#02060f'); scene.environmentIntensity = .55; loadEnv(renderer).then(t => { scene.environment = t; });
   const camera = new THREE.PerspectiveCamera(34, 1, .01, 50), controls = new THREE.OrbitControls(camera, canvas); controls.enableDamping = true; controls.minDistance = 1.2; controls.maxDistance = 8; controls.enabled = false; controls.target.set(.1, .42, 0);
-  const key = new THREE.DirectionalLight('#d9e8ff', 2.1); key.position.set(3, 5, 3); key.castShadow = true; key.shadow.mapSize.setScalar(2048); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 12 }); key.shadow.bias = -.0003; key.shadow.normalBias = .01; scene.add(key); const rim = new THREE.DirectionalLight('#4d97ff', 2.4); rim.position.set(-4, 2, -3); scene.add(rim);
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, .3, 96, 1, false), new THREE.MeshStandardMaterial({ ...(({ map, ...q }) => q)(pbr('steel', 7, 7)), normalScale: new THREE.Vector2(.5, .5), color: '#10264f', metalness: .7 })); plate.position.y = -.15; plate.receiveShadow = true; scene.add(plate);
+  const key = new THREE.DirectionalLight('#d9e8ff', 2.1); key.position.set(3, 5, 3); key.castShadow = true; key.shadow.mapSize.setScalar(2048); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 12 }); key.shadow.bias = -.0003; key.shadow.normalBias = .01; scene.add(key); const rim = new THREE.DirectionalLight('#4d97ff', .9); rim.position.set(-4, 2, -3); scene.add(rim);
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, .3, 96, 1, false), new THREE.MeshStandardMaterial({ color: '#0a1a38', metalness: .35, roughness: .72, envMapIntensity: .25 })); plate.position.y = -.15; plate.receiveShadow = true; scene.add(plate);
   const root = new THREE.Group(); root.scale.setScalar(10); scene.add(root); // 1 unit = 10 cm
   const parts = {}, home = {}, center = {}; let ready = false, openT = 0, open = 1, t = 0, bend = null, readyCb = [];
   loadSensor().then(g => {

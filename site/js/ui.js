@@ -48,7 +48,7 @@ export function fit(c) { const d = Math.min(devicePixelRatio || 1, 2), w = c.cli
 // Time chart. series: [{pts:[[m,v]], color, dash, w}], one scale, limit line drawn in the alarm shape's colour
 export function chart(c, { series, x0, x1, lo, hi, limit, limitText, t0, d = 0, mark, ticks = 3 }) {
   if (!c.clientWidth) return; const [x, w, h] = fit(c), L = 46, B = 22, T = 10, R = 24, X = m => L + (m - x0) / (x1 - x0) * (w - L - R), Y = v => T + (hi - v) / (hi - lo) * (h - T - B);
-  x.font = '12px Plex,Tahoma'; x.fillStyle = css('--dim'); x.strokeStyle = css('--line'); x.lineWidth = 1; x.textBaseline = 'middle'; x.direction = 'ltr';
+  x.font = '11px Plex,Tahoma'; x.fillStyle = css('--dim'); x.strokeStyle = css('--line'); x.lineWidth = 1; x.textBaseline = 'middle'; x.direction = 'ltr';
   for (let i = 0; i <= ticks; i++) { const v = lo + (hi - lo) * i / ticks; x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(w - R, Y(v)); x.stroke(); x.textAlign = 'right'; x.fillText(num(v, d), L - 6, Y(v)); }
   const step = [15, 30, 60, 120].find(s => (x1 - x0) / s <= w / 90) || 120; x.textAlign = 'center'; for (let m = Math.ceil(x0 / step) * step; m <= x1; m += step) x.fillText(clock(t0 + m * 6e4), X(m), h - 9);
   if (limit !== undefined && limit > lo && limit < hi) { x.strokeStyle = css('--p1'); x.setLineDash([6, 4]); x.lineWidth = 1.5; x.beginPath(); x.moveTo(L, Y(limit)); x.lineTo(w - R, Y(limit)); x.stroke(); x.setLineDash([]); x.fillStyle = css('--ink'); x.textAlign = 'left'; x.fillText(limitText, L + 5, Y(limit) - 9); }
